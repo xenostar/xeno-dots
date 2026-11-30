@@ -122,6 +122,7 @@ alias ll='eza -la'
 alias update="source ~/.zshrc"
 alias mypath='echo -e ${PATH//:/\\n}'
 alias claude-yolo="claude --dangerously-skip-permissions"
+alias p="pnpm"
 
 # Sourcing other profiles
 source "$HOME/.do_not_commit_to_github_profile"
