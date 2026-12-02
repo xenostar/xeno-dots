@@ -14,8 +14,9 @@ Thoroughly review a pull request and present findings as a list for triage.
 - Do **NOT** comment on, review, or approve the PR on GitHub.
 - Do **NOT** make, ship, or commit any code changes.
 - Do **NOT** modify the local checkout: never run `git checkout`, `switch`, `stash`,
-  `reset`, or `pull`, and never read PR code from the working tree or `FETCH_HEAD`.
-  Other reviews may be running in parallel in the same repo.
+  `reset`, or `pull`. Other reviews may be running in parallel in the same repo.
+- Never read PR code from `FETCH_HEAD`, or from the working tree unless Step 3
+  confirms it is a clean checkout of the PR's exact head commit.
 - Only gather context, analyze, and present findings. The user decides which
   findings to act on afterward.
 
@@ -66,6 +67,25 @@ For unresolved vs. resolved review threads, use the GraphQL `reviewThreads` quer
 All code reads are pinned to `headSha` or `baseSha` so parallel reviews in the same
 repo never share git state.
 
+**Fast path: already checked out.** If the current working directory is a checkout
+(e.g. a worktree) of the PR's repo, check whether it is exactly the PR's head:
+
+```
+git remote get-url origin
+git rev-parse HEAD
+git status --porcelain
+```
+
+If the remote matches, `HEAD` equals `headSha`, and the status is empty, use
+**working-tree mode**: read, search, and run checks (typecheck, lint, tests) directly
+in this directory. Still use `git show <baseSha>:<path>` for pre-change versions.
+
+If the branch matches but `HEAD` differs from `headSha` or there are uncommitted
+changes, do not pull or otherwise touch the checkout. Note the mismatch to the user
+and use **SHA mode** below.
+
+**SHA mode:**
+
 1. **Find the local repo.** The working directory may be `~/code` or an unrelated
    repo. Look for `~/code/<repo>` and confirm it matches the PR's repo:
    ```
@@ -111,10 +131,10 @@ Before listing findings, form a clear mental model:
 - What is the overall approach, and is it sound?
 - Which files carry the core logic vs. incidental churn?
 
-If the diff references existing code you haven't seen, read the surrounding files at
-`headSha` (or `baseSha` for the pre-change version) using the commands from Step 3,
-so findings are grounded in reality, not guesses. Never read the working tree; it may
-be on another branch or have uncommitted changes.
+If the diff references existing code you haven't seen, read the surrounding files
+(at `headSha`, or `baseSha` for the pre-change version) using the mode chosen in
+Step 3, so findings are grounded in reality, not guesses. In SHA mode, never read the
+working tree; it may be on another branch or have uncommitted changes.
 
 ### Step 6: Deep review (optionally parallelize with subagents)
 
@@ -125,11 +145,12 @@ return findings in the format from Step 7.
 
 Subagents don't inherit this skill, so each subagent prompt must include:
 
-- The local repo directory (or that it must use the `gh api` fallback), `headSha`,
-  and `baseSha`.
-- The exact read commands from Step 3.
+- The mode from Step 3, the local repo directory (or that it must use the `gh api`
+  fallback), `headSha`, and `baseSha`.
+- In SHA mode, the exact read commands from Step 3.
 - The rule against modifying the checkout: no `checkout`, `switch`, `stash`, `reset`,
-  or `pull`, and no reading PR code from the working tree or `FETCH_HEAD`.
+  or `pull`, no reading PR code from `FETCH_HEAD`, and in SHA mode no reading the
+  working tree.
 
 Review lenses to cover:
 
