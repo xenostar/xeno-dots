@@ -1,7 +1,7 @@
 ---
 name: pr-describe
 disable-model-invocation: true
-argument-hint: [pr-url]
+argument-hint: "[pr-url]"
 description: Generate a PR description using the gh CLI and update it on the PR.
 ---
 
@@ -15,6 +15,9 @@ The Changes section can be left as-is, as it automatically includes commits when
 
 The Testing section should be updated when actionable testing instructions can be
 provided (see Step 6).
+
+Responsibilities checkboxes are ticked only when the diff or conversation shows they were done
+(see Step 7).
 
 Only edit PRs authored by the current user without asking first (see Step 3).
 
@@ -74,9 +77,24 @@ Based on the diff and conversation context, decide how to fill in the `**Testing
 
 Replace the text between `**Testing:**` (and its HTML comment) and the next heading (e.g. `**Responsibilities:**`) with your testing content, preserving everything else.
 
-### Step 7: Push the update
+### Step 7: Tick the Responsibilities checkboxes
 
-Update the PR body using the `gh` CLI with the full updated body (including both the Description and Testing changes from Steps 5–6):
+Change `- [ ]` to `- [x]` for each checkbox under `**Responsibilities:**` that the diff or
+conversation shows was done. The list differs by repo, so judge each item by its text:
+
+- **Tests** — the diff adds or updates test files (e.g. `*.test.*`, `*.spec.*`, `__tests__/`).
+- **Documentation** — the diff changes docs (e.g. `*.md`, `docs/`, JSDoc for changed APIs).
+- **Translations** — the diff adds or changes translation strings.
+- **Storybook** — the diff adds or updates `*.stories.*` files.
+- **Anything else** (self-review, manual testing, sandbox, Safari Mobile, stakeholders) — only if
+  the conversation shows it happened.
+
+Leave everything else unchecked, never untick a box that is already checked, and don't change the
+checkbox text.
+
+### Step 8: Push the update
+
+Update the PR body using the `gh` CLI with the full updated body (including the Description, Testing and checkbox changes from Steps 5–7):
 
 ```
 gh pr edit <pullNumber> --repo <owner>/<repo> --body "$(cat <<'EOF'
@@ -85,6 +103,7 @@ EOF
 )"
 ```
 
-### Step 8: Confirm
+### Step 9: Confirm
 
-Tell the user what description and testing instructions were written and that the PR has been updated.
+Tell the user what description and testing instructions were written, which checkboxes were ticked
+and why, which were left unchecked for them to tick themselves, and that the PR has been updated.
