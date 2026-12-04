@@ -1,9 +1,9 @@
 {
   "[prisma]": {
-    "editor.defaultFormatter": "Prisma.prisma"
+    "editor.defaultFormatter": "Prisma.prisma",
   },
   "[terraform]": {
-    "editor.defaultFormatter": "hashicorp.terraform"
+    "editor.defaultFormatter": "hashicorp.terraform",
   },
   "chat.agent.enabled": true,
   "diffEditor.ignoreTrimWhitespace": false,
@@ -25,21 +25,17 @@
   "files.associations": {
     "*.env.development": "env",
     "*.env.production": "env",
-    "*.css": "tailwindcss"
+    "*.css": "tailwindcss",
   },
   "files.trimFinalNewlines": true,
   "files.trimTrailingWhitespace": true,
-  "github.copilot.chat.agent.thinkingTool": true,
-  "github.copilot.editor.enableAutoCompletions": true,
   "github.copilot.enable": {
     "*": false,
     "plaintext": true,
     "markdown": false,
-    "scminput": false
+    "scminput": false,
   },
   "githubPullRequests.pullBranch": "never",
-  "gitlens.ai.model": "vscode",
-  "gitlens.ai.vscode.model": "copilot:gpt-4.1",
   "gitlens.codeLens.enabled": false,
   "gitlens.statusBar.enabled": false,
   "javascript.updateImportsOnFileMove.enabled": "never",
@@ -52,7 +48,7 @@
   "telemetry.telemetryLevel": "off",
   "terminal.external.osxExec": "Ghostty.app",
   "terminal.integrated.defaultProfile.osx": "zsh",
-  "terminal.integrated.fontFamily": "FiraCode Nerd Font",
+  "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font",
   "terminal.integrated.tabs.enabled": false,
   "totalTypeScript.hiddenTips": [
     "typing-function-parameters",
@@ -93,18 +89,28 @@
     "exclude-utility-type",
     "conditional-type",
     "nonnullable-utility-type",
-    "type-predicate"
+    "type-predicate",
   ],
   "totalTypeScript.hideAllTips": false,
   "totalTypeScript.hideBasicTips": false,
   "typescript.disableAutomaticTypeAcquisition": true,
   "window.dialogStyle": "custom",
-  "workbench.activityBar.location": "top",
   "workbench.colorTheme": "One Dark Pro",
-  "workbench.editor.editorActionsLocation": "titleBar",
   "workbench.editor.empty.hint": "hidden",
   "workbench.editor.tabSizing": "shrink",
   "workbench.iconTheme": "material-icon-theme",
-  "workbench.secondarySideBar.defaultVisibility": "visible",
-  "workbench.startupEditor": "none"
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.startupEditor": "none",
+  "extensions.ignoreRecommendations": true,
+  "workbench.experimental.modernUI": true,
+  "workbench.activityBar.compact": true,
+  "claudeCode.preferredLocation": "panel",
+  "workbench.editorAssociations": {
+    "git-rebase-todo": "default",
+  },
+  "[typescript]": {},
+  "js/ts.experimental.useTsgo": true,
+  "claudeCode.allowDangerouslySkipPermissions": true,
+  "claudeCode.hideOnboarding": true,
+  "workbench.activityBar.location": "top",
 }

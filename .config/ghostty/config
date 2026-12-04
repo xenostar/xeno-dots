@@ -45,7 +45,7 @@
 background-opacity = 0.75
 background-blur = true
 cursor-style = block
-font-family = FiraCode Nerd Font
+font-family = JetBrainsMono Nerd Font
 # font-thicken = true
 # font-thicken-strength = 0
 font-size = 13
