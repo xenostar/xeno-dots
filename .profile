@@ -46,7 +46,7 @@ function flushdns() {
 
 # Clean up old branches
 # function gbclean() {
-#   git branch --no-color --merged | command grep -vE "^(\*|\s*(master|develop|dev|project-133)\s*$)" | command xargs -n 1 git branch -d
+#   git branch --no-color --merged | command grep -vE "^(\*|\s*(main|master|develop|dev|project-133)\s*$)" | command xargs -n 1 git branch -d
 # }
 
 # List global npm packages
