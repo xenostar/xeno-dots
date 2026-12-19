@@ -11,7 +11,6 @@
 link .zshrc
 link .profile
 link .hushlogin
-link .default-npm-packages
 
 # Claude Code (work-only conventions go in the untracked ~/.claude/work-conventions.md)
 link .claude/CLAUDE.md
@@ -20,9 +19,6 @@ link .claude/skills/pr-describe
 link .claude/skills/pr-feedback
 link .claude/skills/pr-review
 link .claude/skills/ticket-branch-rename
-
-# Cursor rules
-link .cursor/rules/personal-conventions.mdc
 
 # Terminal and prompt
 link .config/ghostty/config
