@@ -111,10 +111,10 @@ link some-app/settings.json "$HOME/Library/Application Support/Some App/settings
 
 Run `./install.sh --check` now and then. Some apps replace symlinks with regular files when they save.
 
-To stop linking something, delete its line, then replace the symlink with a real copy:
+To stop linking something, delete its line from `links.sh`, then replace the symlink with a regular copy:
 
 ```sh
-src="$(readlink ~/.zshrc)" && rm ~/.zshrc && cp -R "$src" ~/.zshrc
+./install.sh --unlink ~/.zshrc
 ```
 
 ## Machine-specific files

@@ -7,12 +7,14 @@ BACKUP_DIR="$HOME/.xeno-dots-backups/$(date +%Y%m%d-%H%M%S)"
 
 usage() {
   cat <<EOF
-Usage: ./install.sh [--dry-run | --check]
+Usage: ./install.sh [--dry-run | --check | --unlink <target>...]
 
-  (no flag)   Link every entry in ./links.sh. Anything already at a target is
-              moved to ~/.xeno-dots-backups/<timestamp>/ first.
-  --dry-run   Print what linking would do without changing anything.
-  --check     Report the state of every entry. Exits 1 if any isn't linked.
+  (no flag)            Link every entry in ./links.sh. Anything already at a
+                       target is moved to ~/.xeno-dots-backups/<timestamp>/ first.
+  --dry-run            Print what linking would do without changing anything.
+  --check              Report the state of every entry. Exits 1 if any isn't linked.
+  --unlink <target>... Replace each symlink (e.g. ~/.zshrc) with a regular copy
+                       of the repo file. Remove its line from links.sh too.
 EOF
 }
 
@@ -21,6 +23,11 @@ case "${1:-}" in
   "") ;;
   --dry-run) mode=dry-run ;;
   --check) mode=check ;;
+  --unlink)
+    mode="unlink"
+    shift
+    [ $# -gt 0 ] || { usage >&2 && exit 1; }
+    ;;
   -h | --help) usage && exit 0 ;;
   *) usage >&2 && exit 1 ;;
 esac
@@ -99,7 +106,42 @@ link() {
   esac
 }
 
-# shellcheck source=links.sh
-source "$REPO/links.sh"
+unlink_target() {
+  local dst="${1%/}" src
+  if [ ! -L "$dst" ]; then
+    echo "error      $dst is not a symlink" >&2
+    problems=$((problems + 1))
+    return 0
+  fi
+  src="$(readlink "$dst")"
+  case "$src" in
+    "$REPO"/*) ;;
+    *)
+      echo "error      $dst points outside this repo: $src" >&2
+      problems=$((problems + 1))
+      return 0
+      ;;
+  esac
+  if [ ! -e "$src" ]; then
+    echo "error      $dst points to a missing repo file: $src" >&2
+    problems=$((problems + 1))
+    return 0
+  fi
+  rm "$dst"
+  cp -R "$src" "$dst"
+  echo "unlinked   $dst (now a regular copy)"
+  unlinked=$((unlinked + 1))
+}
+
+if [ "$mode" = unlink ]; then
+  unlinked=0
+  for target in "$@"; do
+    unlink_target "$target"
+  done
+  [ "$unlinked" -eq 0 ] || echo "Remove these from links.sh, or the next ./install.sh will link them again."
+else
+  # shellcheck source=links.sh
+  source "$REPO/links.sh"
+fi
 
 [ "$problems" -eq 0 ] || exit 1
