@@ -4,6 +4,9 @@
 # Keep PATH entries unique (prevents duplicates from nested/re-sourced shells)
 typeset -U path PATH
 
+# mise, Claude Code, and other user-installed tools
+export PATH="$HOME/.local/bin:$PATH"
+
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
