@@ -1,4 +1,0 @@
-# Copy to ~/.zshrc.local and tailor per machine. Sourced by ~/.zshrc
-
-# Portless local CA (added by script/setup-portless)
-export NODE_EXTRA_CA_CERTS="$HOME/.portless/ca.pem"

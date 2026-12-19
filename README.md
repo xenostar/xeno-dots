@@ -64,7 +64,6 @@ git clone <this repo> ~/code/xeno-dots
 cd ~/code/xeno-dots
 ./install.sh --dry-run   # preview
 ./install.sh             # link
-cp examples/zshrc.local ~/.zshrc.local   # then tailor it
 ```
 
 `install.sh` is safe to re-run. Anything already at a target is moved to `~/.xeno-dots-backups/<timestamp>/` before it's replaced with a link.

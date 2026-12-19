@@ -131,7 +131,7 @@ alias p="pnpm"
 source "$HOME/.profile"
 
 # Optional machine-specific files, not tracked in xeno-dots. .zshrc.local loads last so it
-# can override the rest; see examples/zshrc.local
+# can override the rest
 [ -f "$HOME/.do_not_commit_to_github_profile" ] && source "$HOME/.do_not_commit_to_github_profile"
 [ -f "$HOME/.turorc" ] && source "$HOME/.turorc"
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
