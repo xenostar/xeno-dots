@@ -20,7 +20,7 @@ eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 ### 2. Install tools
 
 ```sh
-brew install git gh starship eza fzf herdr
+brew install git gh starship eza fzf
 brew install --cask ghostty font-jetbrains-mono-nerd-font
 ```
 
@@ -88,10 +88,11 @@ mise use -g node@lts
 
 Open a new tab to activate mise.
 
-### 7. Install Claude Code
+### 7. Install Claude Code and herdr
 
 ```sh
 curl -fsSL https://claude.ai/install.sh | bash
+curl -fsSL https://herdr.dev/install.sh | sh
 ```
 
 Then sign in:
