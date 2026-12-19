@@ -1,11 +1,11 @@
 # If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
 # Keep PATH entries unique (prevents duplicates from nested/re-sourced shells)
 typeset -U path PATH
 
-# Path to your oh-my-zsh installation.
-export ZSH=$HOME/.oh-my-zsh
+# Path to your Oh My Zsh installation.
+export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time Oh My Zsh is loaded, in which case,
@@ -31,8 +31,11 @@ export ZSH=$HOME/.oh-my-zsh
 # zstyle ':omz:update' mode auto      # update automatically without asking
 # zstyle ':omz:update' mode reminder  # just remind me to update when it's time
 
-# Uncomment the following line to change how often to auto-update (in days).
+# Uncomment the following line to change the frequency the auto-updater is run (in days).
 # zstyle ':omz:update' frequency 13
+
+# Uncomment the following line to set how old an update must be before it's applied, manually or via the auto-updater (in days).
+# zstyle ':omz:update' cooldown 10
 
 # Uncomment the following line if pasting URLs and other text is messed up.
 # DISABLE_MAGIC_FUNCTIONS="true"
@@ -125,35 +128,18 @@ alias claude-yolo="claude --dangerously-skip-permissions"
 alias p="pnpm"
 
 # Sourcing other profiles
-source "$HOME/.do_not_commit_to_github_profile"
 source "$HOME/.profile"
-source "$HOME/.turorc"
 
-# Calling nvm use automatically in a directory with a .nvmrc file
-# place this after nvm initialization!
-autoload -U add-zsh-hook
+# Optional machine-specific files, not tracked in xeno-dots. .zshrc.local loads last so it
+# can override the rest; see examples/zshrc.local
+[ -f "$HOME/.do_not_commit_to_github_profile" ] && source "$HOME/.do_not_commit_to_github_profile"
+[ -f "$HOME/.turorc" ] && source "$HOME/.turorc"
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
-load-nvmrc() {
-  local nvmrc_path
-  nvmrc_path="$(nvm_find_nvmrc)"
-
-  if [ -n "$nvmrc_path" ]; then
-    local nvmrc_node_version
-    nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
-
-    if [ "$nvmrc_node_version" = "N/A" ]; then
-      nvm install
-    elif [ "$nvmrc_node_version" != "$(nvm version)" ]; then
-      nvm use
-    fi
-  elif [ -n "$(PWD=$OLDPWD nvm_find_nvmrc)" ] && [ "$(nvm version)" != "$(nvm version default)" ]; then
-    echo "Reverting to nvm default version"
-    nvm use default
-  fi
-}
-
-add-zsh-hook chpwd load-nvmrc
-load-nvmrc
+# mise. On work machines ~/.turorc has already activated it
+if (( ! $+functions[_mise_hook] )) && [ -x "$HOME/.local/bin/mise" ]; then
+  eval "$("$HOME/.local/bin/mise" activate zsh)"
+fi
 
 # Enable Starship Shell
 eval "$(starship init zsh)"
