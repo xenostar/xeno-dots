@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# Symlinks every entry in ./links.sh into $HOME. Safe to re-run.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKUP_DIR="$HOME/.xeno-dots-backups/$(date +%Y%m%d-%H%M%S)"
+
+usage() {
+  cat <<EOF
+Usage: ./install.sh [--dry-run | --check]
+
+  (no flag)   Link every entry in ./links.sh. Anything already at a target is
+              moved to ~/.xeno-dots-backups/<timestamp>/ first.
+  --dry-run   Print what linking would do without changing anything.
+  --check     Report the state of every entry. Exits 1 if any isn't linked.
+EOF
+}
+
+mode="link"
+case "${1:-}" in
+  "") ;;
+  --dry-run) mode=dry-run ;;
+  --check) mode=check ;;
+  -h | --help) usage && exit 0 ;;
+  *) usage >&2 && exit 1 ;;
+esac
+
+# linked | missing | same | differs | elsewhere
+state_of() {
+  local src="$1" dst="$2"
+  if [ -L "$dst" ]; then
+    [ "$(readlink "$dst")" = "$src" ] && echo linked || echo elsewhere
+  elif [ ! -e "$dst" ]; then
+    echo missing
+  elif diff -rq "$src" "$dst" >/dev/null 2>&1; then
+    echo same
+  else
+    echo differs
+  fi
+}
+
+backup() {
+  local dst="$1" rel
+  rel="${dst#"$HOME"/}"
+  mkdir -p "$(dirname "$BACKUP_DIR/$rel")"
+  mv "$dst" "$BACKUP_DIR/$rel"
+  echo "  backed up to $BACKUP_DIR/$rel"
+}
+
+problems=0
+
+# Usage in links.sh: link <repo path> [target]. The target defaults to ~/<repo path>.
+link() {
+  local rel_src="$1" src="$REPO/$1" dst="${2:-$HOME/$1}" state detail
+  dst="${dst/#\~/$HOME}"
+
+  if [ ! -e "$src" ]; then
+    echo "error      $rel_src does not exist in the repo" >&2
+    problems=$((problems + 1))
+    return 0
+  fi
+  case "$dst" in
+    /*) ;;
+    *)
+      echo "error      target for $rel_src must be an absolute path: $dst" >&2
+      problems=$((problems + 1))
+      return 0
+      ;;
+  esac
+
+  state="$(state_of "$src" "$dst")"
+
+  case "$mode" in
+    check)
+      [ "$state" = elsewhere ] && detail=" -> $(readlink "$dst")" || detail=""
+      printf '%-10s %s%s\n' "$state" "$dst" "$detail"
+      [ "$state" = linked ] || problems=$((problems + 1))
+      ;;
+    dry-run)
+      case "$state" in
+        linked) echo "ok         $dst" ;;
+        missing) echo "would link $dst" ;;
+        *) echo "would back up ($state) and link $dst" ;;
+      esac
+      ;;
+    link)
+      case "$state" in
+        linked)
+          echo "ok         $dst"
+          ;;
+        *)
+          echo "linking    $dst"
+          [ "$state" = missing ] || backup "$dst"
+          mkdir -p "$(dirname "$dst")"
+          ln -s "$src" "$dst"
+          ;;
+      esac
+      ;;
+  esac
+}
+
+# shellcheck source=links.sh
+source "$REPO/links.sh"
+
+[ "$problems" -eq 0 ] || exit 1
