@@ -46,12 +46,20 @@ state_of() {
   fi
 }
 
+tilde() {
+  # shellcheck disable=SC2088 # a literal ~ for display
+  case "$1" in
+    "$HOME"/*) printf '~/%s' "${1#"$HOME"/}" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
 backup() {
   local dst="$1" rel
   rel="${dst#"$HOME"/}"
   mkdir -p "$(dirname "$BACKUP_DIR/$rel")"
   mv "$dst" "$BACKUP_DIR/$rel"
-  echo "  backed up to $BACKUP_DIR/$rel"
+  echo "  backed up to $(tilde "$BACKUP_DIR/$rel")"
 }
 
 problems=0
@@ -69,7 +77,7 @@ link() {
   case "$dst" in
     /*) ;;
     *)
-      echo "error      target for $rel_src must be an absolute path: $dst" >&2
+      echo "error      target for $rel_src must be an absolute path: $(tilde "$dst")" >&2
       problems=$((problems + 1))
       return 0
       ;;
@@ -79,24 +87,24 @@ link() {
 
   case "$mode" in
     check)
-      [ "$state" = elsewhere ] && detail=" -> $(readlink "$dst")" || detail=""
-      printf '%-10s %s%s\n' "$state" "$dst" "$detail"
+      [ -L "$dst" ] && detail=" -> $(tilde "$(readlink "$dst")")" || detail=""
+      printf '%-10s %s%s\n' "$state" "$(tilde "$dst")" "$detail"
       [ "$state" = linked ] || problems=$((problems + 1))
       ;;
     dry-run)
       case "$state" in
-        linked) echo "ok         $dst" ;;
-        missing) echo "would link $dst" ;;
-        *) echo "would back up ($state) and link $dst" ;;
+        linked) echo "ok         $(tilde "$dst")" ;;
+        missing) echo "would link $(tilde "$dst") -> $(tilde "$src")" ;;
+        *) echo "would back up ($state) and link $(tilde "$dst") -> $(tilde "$src")" ;;
       esac
       ;;
     link)
       case "$state" in
         linked)
-          echo "ok         $dst"
+          echo "ok         $(tilde "$dst")"
           ;;
         *)
-          echo "linking    $dst"
+          echo "linking    $(tilde "$dst") -> $(tilde "$src")"
           [ "$state" = missing ] || backup "$dst"
           mkdir -p "$(dirname "$dst")"
           ln -s "$src" "$dst"
@@ -109,7 +117,7 @@ link() {
 unlink_target() {
   local dst="${1%/}" src
   if [ ! -L "$dst" ]; then
-    echo "error      $dst is not a symlink" >&2
+    echo "error      $(tilde "$dst") is not a symlink" >&2
     problems=$((problems + 1))
     return 0
   fi
@@ -117,19 +125,19 @@ unlink_target() {
   case "$src" in
     "$REPO"/*) ;;
     *)
-      echo "error      $dst points outside this repo: $src" >&2
+      echo "error      $(tilde "$dst") points outside this repo: $(tilde "$src")" >&2
       problems=$((problems + 1))
       return 0
       ;;
   esac
   if [ ! -e "$src" ]; then
-    echo "error      $dst points to a missing repo file: $src" >&2
+    echo "error      $(tilde "$dst") points to a missing repo file: $(tilde "$src")" >&2
     problems=$((problems + 1))
     return 0
   fi
   rm "$dst"
   cp -R "$src" "$dst"
-  echo "unlinked   $dst (now a regular copy)"
+  echo "unlinked   $(tilde "$dst") (now a regular copy)"
   unlinked=$((unlinked + 1))
 }
 
